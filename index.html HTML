@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignFix — Transparent Signature Maker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="brand-header">
+      <div class="brand-row">
+        <img src="logo.png" alt="SignFix Logo" class="brand-logo" />
+        <div>
+          <h1>SignFix</h1>
+          <p>Draw your signature or upload a paper signature photo to get a clean transparent PNG.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <button id="drawTab" class="btn tab active">Draw Signature</button>
+      <label class="btn upload-btn">
+        Upload Sign Photo
+        <input type="file" id="imageInput" accept="image/*" hidden />
+      </label>
+
+      <div class="control-group" id="drawControls">
+        <label>Ink:
+          <select id="inkColor">
+            <option value="#000000">Black</option>
+            <option value="#1d4ed8">Blue</option>
+          </select>
+        </label>
+        <label>Thickness:
+          <input type="range" id="penSize" min="2" max="8" value="3" />
+        </label>
+      </div>
+
+      <div class="control-group hidden" id="photoControls">
+        <label>Clean Threshold:
+          <input type="range" id="thresholdSlider" min="120" max="245" value="200" />
+        </label>
+      </div>
+
+      <button id="clearBtn" class="btn secondary">Clear</button>
+      <button id="downloadBtn" class="btn primary">Download Transparent PNG</button>
+    </div>
+
+    <div class="canvas-wrapper">
+      <canvas id="canvas" width="760" height="300"></canvas>
+    </div>
+    <p class="hint">Checkerboard background shows transparent areas — ready to paste into forms & PDFs.</p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
