@@ -3,427 +3,513 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SignFix</title>
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='6' fill='%231e140a'/%3E%3Cpath d='M5 15.5C7.8 11.5 11.2 8 15.5 6.5L17.5 8.5C13.5 12.5 10 15.2 6.5 17L5 15.5Z' fill='%23ff8c00'/%3E%3Cpath d='M15.5 6.5L18.2 4.8L19.2 5.8L17.5 8.5L15.5 6.5Z' fill='%23ffaa44'/%3E%3Cpath d='M5 19.5H19' stroke='%23f5efe6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"
-  />
+  <title>SignFix - Digital Signature Pad</title>
   <style>
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #121212;
-      color: #f5efe6;
+      background-color: #0d0e11;
+      color: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       padding: 20px;
     }
 
     .app {
-      max-width: 820px;
-      margin: 0 auto;
+      width: 100%;
+      max-width: 900px;
     }
 
-    .top-bar {
+    header {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 10px;
       margin-bottom: 18px;
     }
 
-    .brand-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: #f5efe6;
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: #ea580c;
+      display: grid;
+      place-items: center;
       font-weight: 700;
-      font-size: 1.15rem;
-      letter-spacing: 0.2px;
-      flex-shrink: 0;
+      color: #fff;
+      font-size: 15px;
     }
 
-    .logo-badge {
-      width: 30px;
-      height: 30px;
-      flex: 0 0 30px;
-      border-radius: 8px;
-      background: linear-gradient(145deg, rgba(255, 140, 0, 0.22), rgba(255, 140, 0, 0.06));
-      border: 1px solid rgba(255, 140, 0, 0.5);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .brand-link:hover .logo-badge {
-      border-color: #ff9f2e;
-      transform: translateY(-1px);
-    }
-
-    .logo-badge svg {
-      width: 18px;
-      height: 18px;
-      display: block;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .controls label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.95rem;
-    }
-
-    canvas {
-      width: 100%;
-      height: 320px;
-      display: block;
-      background: #ffffff;
-      border-radius: 12px;
-      touch-action: none;
-    }
-
-    button,
-    select {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid #3a3a3a;
-      background: #1e1e1e;
-      color: #f5efe6;
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-
-    button:hover,
-    select:hover {
-      border-color: #666;
-    }
-
-    button.primary {
-      background: #ff8c00;
-      color: #121212;
-      border-color: #ff8c00;
+    header h1 {
+      font-size: 1.25rem;
       font-weight: 600;
     }
 
-    .download-dropdown {
-      position: relative;
-      display: inline-block;
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background: #16181d;
+      border: 1px solid #262a33;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
     }
 
-    .download-menu {
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.9rem;
+      color: #d1d5db;
+    }
+
+    input[type="range"] {
+      width: 110px;
+      accent-color: #3b82f6;
+      cursor: pointer;
+    }
+
+    .thickness-val {
+      min-width: 34px;
+      font-size: 0.85rem;
+      color: #9ca3af;
+      font-variant-numeric: tabular-nums;
+    }
+
+    select,
+    button {
+      background: #1f232b;
+      color: #f9fafb;
+      border: 1px solid #323742;
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    select:hover,
+    button:hover:not(:disabled) {
+      background: #292e39;
+      border-color: #4b5563;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input[type="color"] {
+      width: 34px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid #323742;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #ea580c;
+      border-color: #ea580c;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #f97316;
+      border-color: #f97316;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 380px;
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .status-bar {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #9ca3af;
+      min-height: 20px;
+    }
+
+    .download-wrap {
+      position: relative;
+      margin-left: auto;
+    }
+
+    .dropdown-menu {
       display: none;
       position: absolute;
-      top: calc(100% + 6px);
       right: 0;
-      min-width: 150px;
-      background: #1e1e1e;
-      border: 1px solid #3f3f3f;
-      border-radius: 10px;
-      padding: 6px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      top: calc(100% + 6px);
+      background: #1f232b;
+      border: 1px solid #323742;
+      border-radius: 8px;
+      min-width: 185px;
       z-index: 20;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
     }
 
-    .download-dropdown.open .download-menu {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+    .dropdown-menu.open {
+      display: block;
     }
 
-    .download-menu button {
+    .dropdown-menu button {
       width: 100%;
       text-align: left;
       border: none;
+      border-radius: 0;
+      padding: 10px 14px;
       background: transparent;
-      color: #f5efe6;
-      padding: 8px 10px;
-      border-radius: 7px;
-      font-weight: 500;
     }
 
-    .download-menu button:hover {
-      background: rgba(255, 140, 0, 0.16);
-      color: #ffaa44;
-    }
-
-    .status {
-      margin-top: 10px;
-      font-size: 0.9rem;
-      color: #d6cfc4;
+    .dropdown-menu button:hover {
+      background: #2c323e;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <header class="top-bar">
-      <a class="brand-link" href="https://kanika077.github.io/SignFix/" aria-label="SignFix Home">
-        <span class="logo-badge" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M5 15.5C7.8 11.5 11.2 8 15.5 6.5L17.5 8.5C13.5 12.5 10 15.2 6.5 17L5 15.5Z" fill="#ff8c00"/>
-            <path d="M15.5 6.5L18.2 4.8L19.2 5.8L17.5 8.5L15.5 6.5Z" fill="#ffaa44"/>
-            <path d="M5 19.5H19" stroke="#f5efe6" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </span>
-        <span>SignFix</span>
-      </a>
+    <header>
+      <div class="brand-icon">✎</div>
+      <h1>SignFix</h1>
     </header>
 
-    <div class="controls">
-      <label>
-        Thickness:
-        <input id="thicknessRange" type="range" min="1" max="12" value="3" />
-        <span id="thicknessVal">3px</span>
-      </label>
+    <div class="toolbar">
+      <div class="control-group">
+        <label for="thickness-slider">Thickness:</label>
+        <input id="thickness-slider" type="range" min="1" max="15" value="3" />
+        <span id="thickness-value" class="thickness-val">3px</span>
+      </div>
 
-      <label>
-        Ink:
-        <select id="inkSelect">
-          <option value="#111111" selected>Black</option>
-          <option value="#1d4ed8">Blue</option>
-          <option value="#ff8c00">Orange</option>
+      <div class="control-group">
+        <label for="ink-select">Ink:</label>
+        <select id="ink-select">
+          <option value="#000000" selected>Black</option>
+          <option value="#2563eb">Blue</option>
+          <option value="#f97316">Orange</option>
+          <option value="#dc2626">Red</option>
+          <option value="#16a34a">Green</option>
+          <option value="#1e3a8a">Navy</option>
+          <option value="#7e22ce">Purple</option>
+          <option value="#4b5563">Grey</option>
+          <option value="#9f1239">Burgundy</option>
+          <option value="#0d9488">Teal</option>
         </select>
-      </label>
+        <input id="custom-color" type="color" value="#000000" title="Custom Ink Color" />
+      </div>
 
-      <button id="clearBtn" type="button">Clear</button>
+      <button id="undo-btn" type="button" disabled>Undo</button>
+      <button id="redo-btn" type="button" disabled>Redo</button>
+      <button id="clear-btn" type="button">Clear</button>
 
-      <div class="download-dropdown" id="downloadDropdown">
-        <button id="downloadToggleBtn" class="primary" type="button" aria-expanded="false">
-          Download ▾
-        </button>
-        <div class="download-menu" role="menu">
-          <button id="downloadPngBtn" type="button" role="menuitem">PNG</button>
-          <button id="downloadPdfBtn" type="button" role="menuitem">PDF</button>
-          <button id="downloadWordBtn" type="button" role="menuitem">Word</button>
+      <div class="download-wrap">
+        <button id="download-btn" class="btn-primary" type="button">Download ▾</button>
+        <div id="download-menu" class="dropdown-menu">
+          <button type="button" data-format="png-white">Download PNG (White BG)</button>
+          <button type="button" data-format="png-transparent">Download PNG (Transparent)</button>
+          <button type="button" data-format="svg">Download SVG</button>
         </div>
       </div>
     </div>
 
-    <canvas id="sigCanvas" width="820" height="320"></canvas>
-    <p id="statusText" class="status">Ready to draw.</p>
+    <div class="canvas-wrapper">
+      <canvas id="signature-canvas"></canvas>
+    </div>
+
+    <div id="status-text" class="status-bar">Ready to sign.</div>
   </div>
 
   <script>
-    const canvas = document.getElementById("sigCanvas");
+    const canvas = document.getElementById("signature-canvas");
     const ctx = canvas.getContext("2d");
-    const thicknessRange = document.getElementById("thicknessRange");
-    const thicknessVal = document.getElementById("thicknessVal");
-    const inkSelect = document.getElementById("inkSelect");
-    const clearBtn = document.getElementById("clearBtn");
-    const downloadDropdown = document.getElementById("downloadDropdown");
-    const downloadToggleBtn = document.getElementById("downloadToggleBtn");
-    const downloadPngBtn = document.getElementById("downloadPngBtn");
-    const downloadPdfBtn = document.getElementById("downloadPdfBtn");
-    const downloadWordBtn = document.getElementById("downloadWordBtn");
-    const statusText = document.getElementById("statusText");
 
+    const thicknessSlider = document.getElementById("thickness-slider");
+    const thicknessValue = document.getElementById("thickness-value");
+    const inkSelect = document.getElementById("ink-select");
+    const customColor = document.getElementById("custom-color");
+    const undoBtn = document.getElementById("undo-btn");
+    const redoBtn = document.getElementById("redo-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const downloadBtn = document.getElementById("download-btn");
+    const downloadMenu = document.getElementById("download-menu");
+    const statusText = document.getElementById("status-text");
+
+    // State: strokes = array of stroke objects { color, width, points: [{x, y}] }
+    let strokes = [];
+    let redoStack = [];
+    let currentStroke = null;
     let isDrawing = false;
-
-    function fillBackground() {
-      ctx.save();
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.restore();
-    }
 
     function setStatus(msg) {
       statusText.textContent = msg;
     }
 
-    function getPos(e) {
+    function updateHistoryButtons() {
+      undoBtn.disabled = strokes.length === 0;
+      redoBtn.disabled = redoStack.length === 0;
+    }
+
+    function resizeCanvas() {
       const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const scaleY = canvas.height / rect.height;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redrawCanvas();
+    }
+
+    function drawSingleStroke(targetCtx, stroke) {
+      if (!stroke.points || stroke.points.length === 0) return;
+
+      targetCtx.save();
+      targetCtx.strokeStyle = stroke.color;
+      targetCtx.fillStyle = stroke.color;
+      targetCtx.lineWidth = stroke.width;
+      targetCtx.lineCap = "round";
+      targetCtx.lineJoin = "round";
+
+      if (stroke.points.length === 1) {
+        const p = stroke.points[0];
+        targetCtx.beginPath();
+        targetCtx.arc(p.x, p.y, stroke.width / 2, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else {
+        targetCtx.beginPath();
+        targetCtx.moveTo(stroke.points[0].x, stroke.points[0].y);
+        for (let i = 1; i < stroke.points.length; i++) {
+          targetCtx.lineTo(stroke.points[i].x, stroke.points[i].y);
+        }
+        targetCtx.stroke();
+      }
+
+      targetCtx.restore();
+    }
+
+    function redrawCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      for (const stroke of strokes) {
+        drawSingleStroke(ctx, stroke);
+      }
+      updateHistoryButtons();
+    }
+
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
       return {
-        x: (e.clientX - rect.left) * scaleX,
-        y: (e.clientY - rect.top) * scaleY
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
       };
     }
 
-    function triggerDownload(url, filename) {
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-
-    function closeDropdown() {
-      downloadDropdown.classList.remove("open");
-      downloadToggleBtn.setAttribute("aria-expanded", "false");
-    }
-
-    downloadToggleBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const isOpen = downloadDropdown.classList.toggle("open");
-      downloadToggleBtn.setAttribute("aria-expanded", String(isOpen));
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!downloadDropdown.contains(e.target)) {
-        closeDropdown();
-      }
-    });
-
-    function createSignaturePdfBlob(jpegDataUrl, imgWidthPx, imgHeightPx) {
-      const base64 = jpegDataUrl.split(",")[1];
-      const binaryStr = atob(base64);
-      const imgBytes = new Uint8Array(binaryStr.length);
-      for (let i = 0; i < binaryStr.length; i++) {
-        imgBytes[i] = binaryStr.charCodeAt(i);
-      }
-
-      const pageW = 595.28;
-      const pageH = 841.89;
-      const maxW = 460;
-      const maxH = 220;
-      const scale = Math.min(maxW / imgWidthPx, maxH / imgHeightPx);
-      const drawW = (imgWidthPx * scale).toFixed(2);
-      const drawH = (imgHeightPx * scale).toFixed(2);
-      const drawX = ((pageW - Number(drawW)) / 2).toFixed(2);
-      const drawY = (pageH - 180 - Number(drawH)).toFixed(2);
-
-      const contentStream = `q\n${drawW} 0 0 ${drawH} ${drawX} ${drawY} cm\n/Im0 Do\nQ\n`;
-      const encoder = new TextEncoder();
-      const parts = [];
-      const offsets = [0];
-      let length = 0;
-
-      function pushString(str) {
-        const bytes = encoder.encode(str);
-        parts.push(bytes);
-        length += bytes.length;
-      }
-
-      function pushBytes(bytes) {
-        parts.push(bytes);
-        length += bytes.length;
-      }
-
-      pushString("%PDF-1.4\n");
-
-      offsets[1] = length;
-      pushString("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
-
-      offsets[2] = length;
-      pushString("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
-
-      offsets[3] = length;
-      pushString(
-        `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
-        `/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
-      );
-
-      offsets[4] = length;
-      pushString(
-        `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgWidthPx} /Height ${imgHeightPx} ` +
-        `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`
-      );
-      pushBytes(imgBytes);
-      pushString("\nendstream\nendobj\n");
-
-      offsets[5] = length;
-      pushString(
-        `5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`
-      );
-
-      const xrefStart = length;
-      pushString(`xref\n0 6\n0000000000 65535 f \n`);
-      for (let i = 1; i <= 5; i++) {
-        pushString(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
-      }
-
-      pushString(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
-
-      return new Blob(parts, { type: "application/pdf" });
-    }
-
-    fillBackground();
-
     canvas.addEventListener("pointerdown", (e) => {
-      isDrawing = true;
+      e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
-      const pos = getPos(e);
-      ctx.beginPath();
-      ctx.moveTo(pos.x, pos.y);
-      ctx.strokeStyle = inkSelect.value;
-      ctx.lineWidth = Number(thicknessRange.value);
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
+      isDrawing = true;
+      redoStack = []; // New stroke clears redo history
+
+      const pos = getPointerPos(e);
+      currentStroke = {
+        color: customColor.value,
+        width: Number(thicknessSlider.value),
+        points: [pos]
+      };
+      strokes.push(currentStroke);
+      redrawCanvas();
+      setStatus("Drawing signature...");
     });
 
     canvas.addEventListener("pointermove", (e) => {
-      if (!isDrawing) return;
-      const pos = getPos(e);
-      ctx.lineTo(pos.x, pos.y);
-      ctx.stroke();
+      if (!isDrawing || !currentStroke) return;
+      e.preventDefault();
+      currentStroke.points.push(getPointerPos(e));
+      redrawCanvas();
     });
 
-    function endStroke(e) {
+    function finishStroke() {
       if (!isDrawing) return;
       isDrawing = false;
-      if (e && canvas.hasPointerCapture(e.pointerId)) {
-        canvas.releasePointerCapture(e.pointerId);
-      }
+      currentStroke = null;
+      updateHistoryButtons();
+      setStatus("Stroke saved.");
     }
 
-    canvas.addEventListener("pointerup", endStroke);
-    canvas.addEventListener("pointercancel", endStroke);
+    canvas.addEventListener("pointerup", finishStroke);
+    canvas.addEventListener("pointercancel", finishStroke);
 
-    thicknessRange.addEventListener("input", () => {
-      thicknessVal.textContent = `${thicknessRange.value}px`;
+    // Thickness update
+    thicknessSlider.addEventListener("input", () => {
+      thicknessValue.textContent = `${thicknessSlider.value}px`;
     });
 
+    // Color dropdown & custom color picker sync
+    inkSelect.addEventListener("change", () => {
+      customColor.value = inkSelect.value;
+      setStatus(`Ink color changed to ${inkSelect.options[inkSelect.selectedIndex].text}.`);
+    });
+
+    customColor.addEventListener("input", () => {
+      const matchedOption = Array.from(inkSelect.options).find(
+        (opt) => opt.value.toLowerCase() === customColor.value.toLowerCase()
+      );
+      if (matchedOption) {
+        inkSelect.value = matchedOption.value;
+      }
+      setStatus(`Custom ink color selected (${customColor.value}).`);
+    });
+
+    // Undo last stroke
+    undoBtn.addEventListener("click", () => {
+      if (strokes.length === 0) return;
+      const popped = strokes.pop();
+      redoStack.push(popped);
+      redrawCanvas();
+      setStatus("Undid last stroke.");
+    });
+
+    // Redo stroke
+    redoBtn.addEventListener("click", () => {
+      if (redoStack.length === 0) return;
+      const restored = redoStack.pop();
+      strokes.push(restored);
+      redrawCanvas();
+      setStatus("Redid stroke.");
+    });
+
+    // Clear canvas
     clearBtn.addEventListener("click", () => {
-      fillBackground();
+      if (strokes.length === 0) {
+        setStatus("Canvas is already empty.");
+        return;
+      }
+      strokes = [];
+      redoStack = [];
+      redrawCanvas();
       setStatus("Canvas cleared.");
     });
 
-    downloadPngBtn.addEventListener("click", () => {
-      closeDropdown();
-      triggerDownload(canvas.toDataURL("image/png"), "signfix-signature.png");
-      setStatus("Downloaded PNG.");
+    // Download menu toggle
+    downloadBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      downloadMenu.classList.toggle("open");
     });
 
-    downloadPdfBtn.addEventListener("click", () => {
-      closeDropdown();
-      const jpegUrl = canvas.toDataURL("image/jpeg", 0.92);
-      const pdfBlob = createSignaturePdfBlob(jpegUrl, canvas.width, canvas.height);
-      const pdfUrl = URL.createObjectURL(pdfBlob);
-      triggerDownload(pdfUrl, "signfix-signature.pdf");
-      setTimeout(() => URL.revokeObjectURL(pdfUrl), 1500);
-      setStatus("Downloaded PDF.");
+    document.addEventListener("click", () => {
+      downloadMenu.classList.remove("open");
     });
 
-    downloadWordBtn.addEventListener("click", () => {
-      closeDropdown();
-      const pngDataUrl = canvas.toDataURL("image/png");
-      const docHtml =
-        `<!DOCTYPE html><html><head><meta charset="utf-8"><title>SignFix Document</title></head>` +
-        `<body style="font-family:Arial,sans-serif;padding:32px;">` +
-        `<p>Signature:</p>` +
-        `<img src="${pngDataUrl}" alt="Signature" style="max-width:420px;height:auto;border:1px solid #ddd;" />` +
-        `</body></html>`;
-      const docBlob = new Blob(["\ufeff", docHtml], { type: "application/msword" });
-      const docUrl = URL.createObjectURL(docBlob);
-      triggerDownload(docUrl, "signfix-signature.doc");
-      setTimeout(() => URL.revokeObjectURL(docUrl), 1500);
-      setStatus("Downloaded Word (.doc).");
+    function triggerDownload(url, filename) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function exportPNG(withWhiteBg) {
+      const rect = canvas.getBoundingClientRect();
+      const tempCanvas = document.createElement("canvas");
+      const scale = 2; // High-DPI export
+      tempCanvas.width = Math.round(rect.width * scale);
+      tempCanvas.height = Math.round(rect.height * scale);
+
+      const tCtx = tempCanvas.getContext("2d");
+      tCtx.scale(scale, scale);
+
+      if (withWhiteBg) {
+        tCtx.fillStyle = "#ffffff";
+        tCtx.fillRect(0, 0, rect.width, rect.height);
+      }
+
+      for (const stroke of strokes) {
+        drawSingleStroke(tCtx, stroke);
+      }
+
+      const dataUrl = tempCanvas.toDataURL("image/png");
+      triggerDownload(
+        dataUrl,
+        withWhiteBg ? "signature-white.png" : "signature-transparent.png"
+      );
+      setStatus(`Downloaded ${withWhiteBg ? "PNG (White BG)" : "PNG (Transparent)"}.`);
+    }
+
+    function exportSVG() {
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.round(rect.width);
+      const height = Math.round(rect.height);
+
+      const paths = strokes
+        .map((stroke) => {
+          if (!stroke.points.length) return "";
+          if (stroke.points.length === 1) {
+            const p = stroke.points[0];
+            return `<circle cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="${(stroke.width / 2).toFixed(2)}" fill="${stroke.color}" />`;
+          }
+          const d = stroke.points
+            .map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`)
+            .join(" ");
+          return `<path d="${d}" fill="none" stroke="${stroke.color}" stroke-width="${stroke.width}" stroke-linecap="round" stroke-linejoin="round" />`;
+        })
+        .join("\n    ");
+
+      const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+    ${paths}
+</svg>`;
+
+      const blob = new Blob([svgContent], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, "signature.svg");
+      URL.revokeObjectURL(url);
+      setStatus("Downloaded SVG.");
+    }
+
+    downloadMenu.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-format]");
+      if (!btn) return;
+
+      if (strokes.length === 0) {
+        setStatus("Please draw a signature before downloading.");
+        return;
+      }
+
+      const format = btn.dataset.format;
+      if (format === "png-white") exportPNG(true);
+      else if (format === "png-transparent") exportPNG(false);
+      else if (format === "svg") exportSVG();
+
+      downloadMenu.classList.remove("open");
     });
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
   </script>
 </body>
 </html>
