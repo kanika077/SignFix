@@ -119,6 +119,47 @@
       font-weight: 600;
     }
 
+    .download-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .download-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 150px;
+      background: #1e1e1e;
+      border: 1px solid #3f3f3f;
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      z-index: 20;
+    }
+
+    .download-dropdown.open .download-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .download-menu button {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      color: #f5efe6;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-weight: 500;
+    }
+
+    .download-menu button:hover {
+      background: rgba(255, 140, 0, 0.16);
+      color: #ffaa44;
+    }
+
     .status {
       margin-top: 10px;
       font-size: 0.9rem;
@@ -158,9 +199,17 @@
       </label>
 
       <button id="clearBtn" type="button">Clear</button>
-      <button id="downloadImageBtn" class="primary" type="button">Download Image</button>
-      <button id="downloadPdfBtn" type="button">Download PDF</button>
-      <button id="downloadDocBtn" type="button">Download Document</button>
+
+      <div class="download-dropdown" id="downloadDropdown">
+        <button id="downloadToggleBtn" class="primary" type="button" aria-expanded="false">
+          Download ▾
+        </button>
+        <div class="download-menu" role="menu">
+          <button id="downloadPngBtn" type="button" role="menuitem">PNG</button>
+          <button id="downloadPdfBtn" type="button" role="menuitem">PDF</button>
+          <button id="downloadWordBtn" type="button" role="menuitem">Word</button>
+        </div>
+      </div>
     </div>
 
     <canvas id="sigCanvas" width="820" height="320"></canvas>
@@ -174,9 +223,11 @@
     const thicknessVal = document.getElementById("thicknessVal");
     const inkSelect = document.getElementById("inkSelect");
     const clearBtn = document.getElementById("clearBtn");
-    const downloadImageBtn = document.getElementById("downloadImageBtn");
+    const downloadDropdown = document.getElementById("downloadDropdown");
+    const downloadToggleBtn = document.getElementById("downloadToggleBtn");
+    const downloadPngBtn = document.getElementById("downloadPngBtn");
     const downloadPdfBtn = document.getElementById("downloadPdfBtn");
-    const downloadDocBtn = document.getElementById("downloadDocBtn");
+    const downloadWordBtn = document.getElementById("downloadWordBtn");
     const statusText = document.getElementById("statusText");
 
     let isDrawing = false;
@@ -211,7 +262,23 @@
       document.body.removeChild(link);
     }
 
-    // Builds a clean single-page PDF embedding the signature JPEG without external libraries
+    function closeDropdown() {
+      downloadDropdown.classList.remove("open");
+      downloadToggleBtn.setAttribute("aria-expanded", "false");
+    }
+
+    downloadToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = downloadDropdown.classList.toggle("open");
+      downloadToggleBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!downloadDropdown.contains(e.target)) {
+        closeDropdown();
+      }
+    });
+
     function createSignaturePdfBlob(jpegDataUrl, imgWidthPx, imgHeightPx) {
       const base64 = jpegDataUrl.split(",")[1];
       const binaryStr = atob(base64);
@@ -220,8 +287,8 @@
         imgBytes[i] = binaryStr.charCodeAt(i);
       }
 
-      const pageW = 595.28; // A4 width in pt
-      const pageH = 841.89; // A4 height in pt
+      const pageW = 595.28;
+      const pageH = 841.89;
       const maxW = 460;
       const maxH = 220;
       const scale = Math.min(maxW / imgWidthPx, maxH / imgHeightPx);
@@ -326,12 +393,14 @@
       setStatus("Canvas cleared.");
     });
 
-    downloadImageBtn.addEventListener("click", () => {
+    downloadPngBtn.addEventListener("click", () => {
+      closeDropdown();
       triggerDownload(canvas.toDataURL("image/png"), "signfix-signature.png");
-      setStatus("Downloaded Image (PNG).");
+      setStatus("Downloaded PNG.");
     });
 
     downloadPdfBtn.addEventListener("click", () => {
+      closeDropdown();
       const jpegUrl = canvas.toDataURL("image/jpeg", 0.92);
       const pdfBlob = createSignaturePdfBlob(jpegUrl, canvas.width, canvas.height);
       const pdfUrl = URL.createObjectURL(pdfBlob);
@@ -340,7 +409,8 @@
       setStatus("Downloaded PDF.");
     });
 
-    downloadDocBtn.addEventListener("click", () => {
+    downloadWordBtn.addEventListener("click", () => {
+      closeDropdown();
       const pngDataUrl = canvas.toDataURL("image/png");
       const docHtml =
         `<!DOCTYPE html><html><head><meta charset="utf-8"><title>SignFix Document</title></head>` +
@@ -352,7 +422,7 @@
       const docUrl = URL.createObjectURL(docBlob);
       triggerDownload(docUrl, "signfix-signature.doc");
       setTimeout(() => URL.revokeObjectURL(docUrl), 1500);
-      setStatus("Downloaded Document (.doc).");
+      setStatus("Downloaded Word (.doc).");
     });
   </script>
 </body>
