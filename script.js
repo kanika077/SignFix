@@ -1,122 +1,130 @@
 const canvas = document.getElementById("signCanvas");
 const ctx = canvas.getContext("2d");
 
-const strokeColorEl = document.getElementById("strokeColor");
 const strokeWidthEl = document.getElementById("strokeWidth");
-const blurAmountEl = document.getElementById("blurAmount");
-const canvasThemeEl = document.getElementById("canvasTheme");
-
+const smoothLevelEl = document.getElementById("smoothLevel");
 const strokeWidthVal = document.getElementById("strokeWidthVal");
-const blurAmountVal = document.getElementById("blurAmountVal");
-const statusText = document.getElementById("statusText");
+const smoothLevelVal = document.getElementById("smoothLevelVal");
+const transparentBgEl = document.getElementById("transparentBg");
+const signHint = document.getElementById("signHint");
 
+const inkButtons = document.querySelectorAll(".ink-btn");
+const undoBtn = document.getElementById("undoBtn");
 const clearBtn = document.getElementById("clearBtn");
 const downloadBtn = document.getElementById("downloadBtn");
 
-let drawing = false;
-let lastX = 0;
-let lastY = 0;
+let currentColor = "#0F172A";
+let isDrawing = false;
+let strokes = [];
+let currentStroke = [];
 
-function getSurfaceColor() {
-  return canvasThemeEl.value === "dark" ? "#161B26" : "#FFFFFF";
-}
-
-function paintBackground() {
-  ctx.save();
-  ctx.filter = "none";
-  ctx.fillStyle = getSurfaceColor();
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.restore();
-}
-
-function applyBrushSettings() {
-  const width = Number(strokeWidthEl.value);
-  const blur = Number(blurAmountEl.value);
-
-  strokeWidthVal.textContent = `${width}px`;
-  blurAmountVal.textContent = `${blur}px`;
-
-  ctx.strokeStyle = strokeColorEl.value;
-  ctx.lineWidth = width;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.filter = blur > 0 ? `blur(${blur}px)` : "none";
-}
-
-function getCanvasPoint(event) {
+function getPoint(e) {
   const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
-
   return {
-    x: (event.clientX - rect.left) * scaleX,
-    y: (event.clientY - rect.top) * scaleY
+    x: (e.clientX - rect.left) * (canvas.width / rect.width),
+    y: (e.clientY - rect.top) * (canvas.height / rect.height)
   };
 }
 
-canvas.addEventListener("pointerdown", (event) => {
-  drawing = true;
-  canvas.setPointerCapture(event.pointerId);
-  const pt = getCanvasPoint(event);
-  lastX = pt.x;
-  lastY = pt.y;
-  applyBrushSettings();
+function redrawAll() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  ctx.beginPath();
-  ctx.moveTo(lastX, lastY);
-  ctx.lineTo(lastX + 0.1, lastY + 0.1);
-  ctx.stroke();
-  statusText.textContent = "Editing";
-});
+  for (const stroke of strokes) {
+    if (stroke.points.length === 0) continue;
+    ctx.save();
+    ctx.strokeStyle = stroke.color;
+    ctx.lineWidth = stroke.width;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.filter = stroke.blur > 0 ? `blur(${stroke.blur}px)` : "none";
 
-canvas.addEventListener("pointermove", (event) => {
-  if (!drawing) return;
-  const pt = getCanvasPoint(event);
-  applyBrushSettings();
-
-  ctx.beginPath();
-  ctx.moveTo(lastX, lastY);
-  ctx.lineTo(pt.x, pt.y);
-  ctx.stroke();
-
-  lastX = pt.x;
-  lastY = pt.y;
-});
-
-function stopDrawing(event) {
-  if (!drawing) return;
-  drawing = false;
-  if (event && canvas.hasPointerCapture(event.pointerId)) {
-    canvas.releasePointerCapture(event.pointerId);
+    ctx.beginPath();
+    ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+    for (let i = 1; i < stroke.points.length; i++) {
+      ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+    }
+    if (stroke.points.length === 1) {
+      ctx.lineTo(stroke.points[0].x + 0.1, stroke.points[0].y + 0.1);
+    }
+    ctx.stroke();
+    ctx.restore();
   }
-  statusText.textContent = "Saved in Canvas";
+
+  signHint.style.display = strokes.length > 0 ? "none" : "block";
 }
 
-canvas.addEventListener("pointerup", stopDrawing);
-canvas.addEventListener("pointercancel", stopDrawing);
+canvas.addEventListener("pointerdown", (e) => {
+  isDrawing = true;
+  canvas.setPointerCapture(e.pointerId);
+  const pt = getPoint(e);
+  currentStroke = {
+    color: currentColor,
+    width: Number(strokeWidthEl.value),
+    blur: Number(smoothLevelEl.value),
+    points: [pt]
+  };
+  strokes.push(currentStroke);
+  redrawAll();
+});
 
-strokeWidthEl.addEventListener("input", applyBrushSettings);
-blurAmountEl.addEventListener("input", applyBrushSettings);
-strokeColorEl.addEventListener("change", applyBrushSettings);
+canvas.addEventListener("pointermove", (e) => {
+  if (!isDrawing) return;
+  currentStroke.points.push(getPoint(e));
+  redrawAll();
+});
 
-canvasThemeEl.addEventListener("change", () => {
-  paintBackground();
-  statusText.textContent = "Surface Updated";
+function stopDraw(e) {
+  if (!isDrawing) return;
+  isDrawing = false;
+  if (e && canvas.hasPointerCapture(e.pointerId)) {
+    canvas.releasePointerCapture(e.pointerId);
+  }
+}
+
+canvas.addEventListener("pointerup", stopDraw);
+canvas.addEventListener("pointercancel", stopDraw);
+
+inkButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    inkButtons.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentColor = btn.dataset.color;
+  });
+});
+
+strokeWidthEl.addEventListener("input", () => {
+  strokeWidthVal.textContent = `${strokeWidthEl.value}px`;
+});
+
+smoothLevelEl.addEventListener("input", () => {
+  smoothLevelVal.textContent = `${smoothLevelEl.value}px`;
+});
+
+undoBtn.addEventListener("click", () => {
+  strokes.pop();
+  redrawAll();
 });
 
 clearBtn.addEventListener("click", () => {
-  paintBackground();
-  statusText.textContent = "Cleared";
+  strokes = [];
+  redrawAll();
 });
 
 downloadBtn.addEventListener("click", () => {
-  const link = document.createElement("a");
-  link.download = "signfix-signature.png";
-  link.href = canvas.toDataURL("image/png");
-  link.click();
-  statusText.textContent = "Exported PNG";
-});
+  const exportCanvas = document.createElement("canvas");
+  exportCanvas.width = canvas.width;
+  exportCanvas.height = canvas.height;
+  const eCtx = exportCanvas.getContext("2d");
 
-// Initialize default canvas
-paintBackground();
-applyBrushSettings();
+  if (!transparentBgEl.checked) {
+    eCtx.fillStyle = "#FFFFFF";
+    eCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+  }
+
+  eCtx.drawImage(canvas, 0, 0);
+
+  const link = document.createElement("a");
+  link.download = "SignFix-Signature.png";
+  link.href = exportCanvas.toDataURL("image/png");
+  link.click();
+});
