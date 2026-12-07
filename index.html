@@ -11,7 +11,7 @@
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #121212;
       color: #f5efe6;
       padding: 20px;
@@ -26,59 +26,79 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
-    .brand {
+    .brand-link {
       display: inline-flex;
       align-items: center;
       gap: 10px;
+      text-decoration: none;
+      color: #f5efe6;
       font-weight: 700;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
+      letter-spacing: 0.2px;
+      flex-shrink: 0;
     }
 
     .logo-badge {
-      width: 28px;
-      height: 28px;
-      flex: 0 0 28px;
-      border-radius: 7px;
-      background: rgba(255, 140, 0, 0.14);
-      border: 1px solid rgba(255, 140, 0, 0.45);
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, rgba(255, 140, 0, 0.22), rgba(255, 140, 0, 0.06));
+      border: 1px solid rgba(255, 140, 0, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .brand-link:hover .logo-badge {
+      border-color: #ff9f2e;
+      transform: translateY(-1px);
     }
 
     .logo-badge svg {
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
       display: block;
     }
 
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
       align-items: center;
       margin-bottom: 14px;
     }
 
+    .controls label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+    }
+
     canvas {
       width: 100%;
-      height: 300px;
+      height: 320px;
       display: block;
       background: #ffffff;
-      border-radius: 10px;
+      border-radius: 12px;
       touch-action: none;
     }
 
-    button, select {
-      padding: 8px 12px;
+    button,
+    select {
+      padding: 8px 14px;
       border-radius: 8px;
       border: 1px solid #3a3a3a;
       background: #1e1e1e;
       color: #f5efe6;
+      font-size: 0.92rem;
       cursor: pointer;
     }
 
@@ -99,15 +119,16 @@
 <body>
   <div class="app">
     <header class="top-bar">
-      <div class="brand">
+      <a class="brand-link" href="https://kanika077.github.io/SignFix/" aria-label="SignFix Home">
         <span class="logo-badge" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M4.5 15.5C7.5 12.2 10.5 8.5 16.5 7.5" stroke="#ff8c00" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M12.5 16.5H19.5" stroke="#f5efe6" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M16.8 3.6L20.4 7.2L11.2 16.4L6.4 17.6L7.6 12.8L16.8 3.6Z" stroke="#ff8c00" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M14.6 5.8L18.2 9.4" stroke="#ff8c00" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M5.5 20.2H18.5" stroke="#f5efe6" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
         </span>
         <span>SignFix</span>
-      </div>
+      </a>
     </header>
 
     <div class="controls">
@@ -120,7 +141,7 @@
       <label>
         Ink:
         <select id="inkSelect">
-          <option value="#111111">Black</option>
+          <option value="#111111" selected>Black</option>
           <option value="#1d4ed8">Blue</option>
           <option value="#ff8c00">Orange</option>
         </select>
@@ -130,7 +151,7 @@
       <button id="downloadBtn" class="primary" type="button">Download PNG</button>
     </div>
 
-    <canvas id="sigCanvas" width="780" height="300"></canvas>
+    <canvas id="sigCanvas" width="820" height="320"></canvas>
     <p id="statusText" class="status">Ready to draw.</p>
   </div>
 
