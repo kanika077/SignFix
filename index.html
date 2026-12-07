@@ -7,7 +7,7 @@
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ea580c'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='18' font-weight='bold'%3E%E2%9C%8E%3C/text%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23dc2626'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='18' font-weight='bold'%3E%E2%9C%8E%3C/text%3E%3C/svg%3E"
   />
   <style>
     * {
@@ -43,7 +43,7 @@
       width: 28px;
       height: 28px;
       border-radius: 7px;
-      background: #ea580c;
+      background: #dc2626;
       display: grid;
       place-items: center;
       font-weight: 700;
@@ -126,15 +126,15 @@
     }
 
     .btn-primary {
-      background: #ea580c;
-      border-color: #ea580c;
+      background: #dc2626;
+      border-color: #dc2626;
       color: #fff;
       font-weight: 600;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: #f97316;
-      border-color: #f97316;
+      background: #ef4444;
+      border-color: #ef4444;
     }
 
     .canvas-wrapper {
@@ -175,7 +175,7 @@
       background: #1f232b;
       border: 1px solid #323742;
       border-radius: 8px;
-      min-width: 185px;
+      min-width: 160px;
       z-index: 20;
       overflow: hidden;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
@@ -233,6 +233,9 @@
           <option value="#0284c7">Sky Blue</option>
           <option value="#78350f">Brown</option>
           <option value="#334155">Slate</option>
+          <option value="#be123c">Rose</option>
+          <option value="#0f766e">Emerald Dark</option>
+          <option value="#6d28d9">Violet</option>
         </select>
         <input id="custom-color" type="color" value="#000000" title="Custom Ink Color" />
       </div>
@@ -243,9 +246,9 @@
       <div class="download-wrap">
         <button id="download-btn" class="btn-primary" type="button">Download ▾</button>
         <div id="download-menu" class="dropdown-menu">
-          <button type="button" data-format="png-white">Download PNG (White BG)</button>
-          <button type="button" data-format="png-transparent">Download PNG (Transparent)</button>
-          <button type="button" data-format="svg">Download SVG</button>
+          <button type="button" data-format="png">Download PNG</button>
+          <button type="button" data-format="pdf">Download PDF</button>
+          <button type="button" data-format="word">Download Word</button>
         </div>
       </div>
     </div>
@@ -424,61 +427,134 @@
       document.body.removeChild(a);
     }
 
-    function exportPNG(withWhiteBg) {
+    function getSignatureCanvas(scale = 2) {
       const rect = canvas.getBoundingClientRect();
       const tempCanvas = document.createElement("canvas");
-      const scale = 2;
-      tempCanvas.width = Math.round(rect.width * scale);
-      tempCanvas.height = Math.round(rect.height * scale);
+      tempCanvas.width = Math.max(1, Math.round(rect.width * scale));
+      tempCanvas.height = Math.max(1, Math.round(rect.height * scale));
 
       const tCtx = tempCanvas.getContext("2d");
       tCtx.scale(scale, scale);
-
-      if (withWhiteBg) {
-        tCtx.fillStyle = "#ffffff";
-        tCtx.fillRect(0, 0, rect.width, rect.height);
-      }
 
       for (const stroke of strokes) {
         drawSingleStroke(tCtx, stroke);
       }
 
-      const dataUrl = tempCanvas.toDataURL("image/png");
-      triggerDownload(
-        dataUrl,
-        withWhiteBg ? "signature-white.png" : "signature-transparent.png"
-      );
-      setStatus(`Downloaded ${withWhiteBg ? "PNG (White BG)" : "PNG (Transparent)"}.`);
+      return tempCanvas;
     }
 
-    function exportSVG() {
-      const rect = canvas.getBoundingClientRect();
-      const width = Math.round(rect.width);
-      const height = Math.round(rect.height);
+    function exportPNG() {
+      const exportCanvas = getSignatureCanvas(2);
+      const dataUrl = exportCanvas.toDataURL("image/png");
+      triggerDownload(dataUrl, "signature.png");
+      setStatus("Downloaded PNG.");
+    }
 
-      const paths = strokes
-        .map((stroke) => {
-          if (!stroke.points.length) return "";
-          if (stroke.points.length === 1) {
-            const p = stroke.points[0];
-            return `<circle cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="${(stroke.width / 2).toFixed(2)}" fill="${stroke.color}" />`;
-          }
-          const d = stroke.points
-            .map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`)
-            .join(" ");
-          return `<path d="${d}" fill="none" stroke="${stroke.color}" stroke-width="${stroke.width}" stroke-linecap="round" stroke-linejoin="round" />`;
-        })
-        .join("\n    ");
+    function exportPDF() {
+      const exportCanvas = getSignatureCanvas(2);
+      const jpegDataUrl = exportCanvas.toDataURL("image/jpeg", 0.95);
+      const base64 = jpegDataUrl.split(",")[1];
+      const binaryStr = atob(base64);
+      const imgLen = binaryStr.length;
+      const imgBytes = new Uint8Array(imgLen);
+      for (let i = 0; i < imgLen; i++) {
+        imgBytes[i] = binaryStr.charCodeAt(i);
+      }
 
-      const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-    ${paths}
-</svg>`;
+      const imgW = exportCanvas.width;
+      const imgH = exportCanvas.height;
+      const pageW = 595.28; // A4 width in pt
+      const pageH = 841.89; // A4 height in pt
+      const maxW = pageW - 120;
+      const maxH = 260;
+      const ratio = Math.min(maxW / imgW, maxH / imgH);
+      const drawW = (imgW * ratio).toFixed(2);
+      const drawH = (imgH * ratio).toFixed(2);
+      const drawX = ((pageW - Number(drawW)) / 2).toFixed(2);
+      const drawY = (pageH - 220 - Number(drawH)).toFixed(2);
 
-      const blob = new Blob([svgContent], { type: "image/svg+xml;charset=utf-8" });
+      const contentStream = `q ${drawW} 0 0 ${drawH} ${drawX} ${drawY} cm /Im1 Do Q`;
+
+      const encoder = new TextEncoder();
+      const chunks = [];
+      const offsets = [0];
+      let currentOffset = 0;
+
+      function appendString(str) {
+        const bytes = encoder.encode(str);
+        chunks.push(bytes);
+        currentOffset += bytes.length;
+      }
+
+      function appendBytes(bytes) {
+        chunks.push(bytes);
+        currentOffset += bytes.length;
+      }
+
+      appendString("%PDF-1.4\n");
+
+      offsets.push(currentOffset);
+      appendString("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+      offsets.push(currentOffset);
+      appendString("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+
+      offsets.push(currentOffset);
+      appendString(
+        `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
+      );
+
+      offsets.push(currentOffset);
+      appendString(
+        `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgLen} >>\nstream\n`
+      );
+      appendBytes(imgBytes);
+      appendString("\nendstream\nendobj\n");
+
+      offsets.push(currentOffset);
+      appendString(
+        `5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream\nendobj\n`
+      );
+
+      const xrefOffset = currentOffset;
+      appendString(`xref\n0 ${offsets.length}\n`);
+      appendString("0000000000 65535 f \n");
+      for (let i = 1; i < offsets.length; i++) {
+        appendString(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+      }
+
+      appendString(
+        `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`
+      );
+
+      const blob = new Blob(chunks, { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
-      triggerDownload(url, "signature.svg");
+      triggerDownload(url, "signature.pdf");
       URL.revokeObjectURL(url);
-      setStatus("Downloaded SVG.");
+      setStatus("Downloaded PDF.");
+    }
+
+    function exportWord() {
+      const exportCanvas = getSignatureCanvas(2);
+      const dataUrl = exportCanvas.toDataURL("image/png");
+      const wordHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="utf-8" />
+  <title>Signature</title>
+</head>
+<body>
+  <p><img src="${dataUrl}" alt="Signature" style="max-width: 480px; height: auto;" /></p>
+</body>
+</html>`;
+
+      const blob = new Blob(["\ufeff", wordHtml], { type: "application/msword" });
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, "signature.doc");
+      URL.revokeObjectURL(url);
+      setStatus("Downloaded Word.");
     }
 
     downloadMenu.addEventListener("click", (e) => {
@@ -491,9 +567,9 @@
       }
 
       const format = btn.dataset.format;
-      if (format === "png-white") exportPNG(true);
-      else if (format === "png-transparent") exportPNG(false);
-      else if (format === "svg") exportSVG();
+      if (format === "png") exportPNG();
+      else if (format === "pdf") exportPDF();
+      else if (format === "word") exportWord();
 
       downloadMenu.classList.remove("open");
     });
