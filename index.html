@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SignFix</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='6' fill='%231e140a'/%3E%3Cpath d='M5 15.5C7.8 11.5 11.2 8 15.5 6.5L17.5 8.5C13.5 12.5 10 15.2 6.5 17L5 15.5Z' fill='%23ff8c00'/%3E%3Cpath d='M15.5 6.5L18.2 4.8L19.2 5.8L17.5 8.5L15.5 6.5Z' fill='%23ffaa44'/%3E%3Cpath d='M5 19.5H19' stroke='%23f5efe6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
   <style>
     * {
       box-sizing: border-box;
@@ -70,7 +75,7 @@
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 12px;
       align-items: center;
       margin-bottom: 14px;
     }
@@ -102,6 +107,11 @@
       cursor: pointer;
     }
 
+    button:hover,
+    select:hover {
+      border-color: #666;
+    }
+
     button.primary {
       background: #ff8c00;
       color: #121212;
@@ -122,9 +132,9 @@
       <a class="brand-link" href="https://kanika077.github.io/SignFix/" aria-label="SignFix Home">
         <span class="logo-badge" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M16.8 3.6L20.4 7.2L11.2 16.4L6.4 17.6L7.6 12.8L16.8 3.6Z" stroke="#ff8c00" stroke-width="1.8" stroke-linejoin="round"/>
-            <path d="M14.6 5.8L18.2 9.4" stroke="#ff8c00" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M5.5 20.2H18.5" stroke="#f5efe6" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M5 15.5C7.8 11.5 11.2 8 15.5 6.5L17.5 8.5C13.5 12.5 10 15.2 6.5 17L5 15.5Z" fill="#ff8c00"/>
+            <path d="M15.5 6.5L18.2 4.8L19.2 5.8L17.5 8.5L15.5 6.5Z" fill="#ffaa44"/>
+            <path d="M5 19.5H19" stroke="#f5efe6" stroke-width="2" stroke-linecap="round"/>
           </svg>
         </span>
         <span>SignFix</span>
@@ -148,7 +158,9 @@
       </label>
 
       <button id="clearBtn" type="button">Clear</button>
-      <button id="downloadBtn" class="primary" type="button">Download PNG</button>
+      <button id="downloadImageBtn" class="primary" type="button">Download Image</button>
+      <button id="downloadPdfBtn" type="button">Download PDF</button>
+      <button id="downloadDocBtn" type="button">Download Document</button>
     </div>
 
     <canvas id="sigCanvas" width="820" height="320"></canvas>
@@ -162,7 +174,9 @@
     const thicknessVal = document.getElementById("thicknessVal");
     const inkSelect = document.getElementById("inkSelect");
     const clearBtn = document.getElementById("clearBtn");
-    const downloadBtn = document.getElementById("downloadBtn");
+    const downloadImageBtn = document.getElementById("downloadImageBtn");
+    const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+    const downloadDocBtn = document.getElementById("downloadDocBtn");
     const statusText = document.getElementById("statusText");
 
     let isDrawing = false;
@@ -186,6 +200,89 @@
         x: (e.clientX - rect.left) * scaleX,
         y: (e.clientY - rect.top) * scaleY
       };
+    }
+
+    function triggerDownload(url, filename) {
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Builds a clean single-page PDF embedding the signature JPEG without external libraries
+    function createSignaturePdfBlob(jpegDataUrl, imgWidthPx, imgHeightPx) {
+      const base64 = jpegDataUrl.split(",")[1];
+      const binaryStr = atob(base64);
+      const imgBytes = new Uint8Array(binaryStr.length);
+      for (let i = 0; i < binaryStr.length; i++) {
+        imgBytes[i] = binaryStr.charCodeAt(i);
+      }
+
+      const pageW = 595.28; // A4 width in pt
+      const pageH = 841.89; // A4 height in pt
+      const maxW = 460;
+      const maxH = 220;
+      const scale = Math.min(maxW / imgWidthPx, maxH / imgHeightPx);
+      const drawW = (imgWidthPx * scale).toFixed(2);
+      const drawH = (imgHeightPx * scale).toFixed(2);
+      const drawX = ((pageW - Number(drawW)) / 2).toFixed(2);
+      const drawY = (pageH - 180 - Number(drawH)).toFixed(2);
+
+      const contentStream = `q\n${drawW} 0 0 ${drawH} ${drawX} ${drawY} cm\n/Im0 Do\nQ\n`;
+      const encoder = new TextEncoder();
+      const parts = [];
+      const offsets = [0];
+      let length = 0;
+
+      function pushString(str) {
+        const bytes = encoder.encode(str);
+        parts.push(bytes);
+        length += bytes.length;
+      }
+
+      function pushBytes(bytes) {
+        parts.push(bytes);
+        length += bytes.length;
+      }
+
+      pushString("%PDF-1.4\n");
+
+      offsets[1] = length;
+      pushString("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+      offsets[2] = length;
+      pushString("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+
+      offsets[3] = length;
+      pushString(
+        `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
+        `/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
+      );
+
+      offsets[4] = length;
+      pushString(
+        `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgWidthPx} /Height ${imgHeightPx} ` +
+        `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`
+      );
+      pushBytes(imgBytes);
+      pushString("\nendstream\nendobj\n");
+
+      offsets[5] = length;
+      pushString(
+        `5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`
+      );
+
+      const xrefStart = length;
+      pushString(`xref\n0 6\n0000000000 65535 f \n`);
+      for (let i = 1; i <= 5; i++) {
+        pushString(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+      }
+
+      pushString(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+      return new Blob(parts, { type: "application/pdf" });
     }
 
     fillBackground();
@@ -229,12 +326,33 @@
       setStatus("Canvas cleared.");
     });
 
-    downloadBtn.addEventListener("click", () => {
-      const link = document.createElement("a");
-      link.download = "signfix-signature.png";
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-      setStatus("Downloaded PNG.");
+    downloadImageBtn.addEventListener("click", () => {
+      triggerDownload(canvas.toDataURL("image/png"), "signfix-signature.png");
+      setStatus("Downloaded Image (PNG).");
+    });
+
+    downloadPdfBtn.addEventListener("click", () => {
+      const jpegUrl = canvas.toDataURL("image/jpeg", 0.92);
+      const pdfBlob = createSignaturePdfBlob(jpegUrl, canvas.width, canvas.height);
+      const pdfUrl = URL.createObjectURL(pdfBlob);
+      triggerDownload(pdfUrl, "signfix-signature.pdf");
+      setTimeout(() => URL.revokeObjectURL(pdfUrl), 1500);
+      setStatus("Downloaded PDF.");
+    });
+
+    downloadDocBtn.addEventListener("click", () => {
+      const pngDataUrl = canvas.toDataURL("image/png");
+      const docHtml =
+        `<!DOCTYPE html><html><head><meta charset="utf-8"><title>SignFix Document</title></head>` +
+        `<body style="font-family:Arial,sans-serif;padding:32px;">` +
+        `<p>Signature:</p>` +
+        `<img src="${pngDataUrl}" alt="Signature" style="max-width:420px;height:auto;border:1px solid #ddd;" />` +
+        `</body></html>`;
+      const docBlob = new Blob(["\ufeff", docHtml], { type: "application/msword" });
+      const docUrl = URL.createObjectURL(docBlob);
+      triggerDownload(docUrl, "signfix-signature.doc");
+      setTimeout(() => URL.revokeObjectURL(docUrl), 1500);
+      setStatus("Downloaded Document (.doc).");
     });
   </script>
 </body>
