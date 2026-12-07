@@ -5,461 +5,187 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SignFix</title>
   <style>
-    :root {
-      --bg: #0f0d0a;
-      --card: #18130d;
-      --panel: #221b12;
-      --border: #3a2d1d;
-      --text: #f5efe6;
-      --muted: #b8aa96;
-      --accent: #e67e00;
-      --accent-hover: #ff8c00;
-      --canvas-bg: #fcfbf7;
-    }
-
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #1d160e 0%, var(--bg) 70%);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #121212;
+      color: #f5efe6;
+      padding: 20px;
     }
 
-    .wrapper {
-      width: 100%;
-      max-width: 780px;
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
     }
 
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
-      padding: 0 4px;
+      margin-bottom: 16px;
     }
 
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: 0.2px;
+      font-size: 1.1rem;
     }
 
     .logo-badge {
       width: 28px;
       height: 28px;
+      flex: 0 0 28px;
       border-radius: 7px;
-      background: #ffffff;
-      display: grid;
-      place-items: center;
+      background: rgba(255, 140, 0, 0.14);
+      border: 1px solid rgba(255, 140, 0, 0.45);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
     }
 
     .logo-badge svg {
-      width: 22px;
-      height: 22px;
-    }
-
-    .version-pill {
-      font-size: 0.75rem;
-      color: #f5a623;
-      background: rgba(230, 126, 0, 0.14);
-      border: 1px solid rgba(230, 126, 0, 0.35);
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-    }
-
-    h1 {
-      font-size: 1.35rem;
-      margin-bottom: 4px;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 18px;
-    }
-
-    .canvas-box {
-      width: 100%;
-      height: 280px;
-      background: var(--canvas-bg);
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid #e6dfd3;
-      position: relative;
-    }
-
-    #signCanvas {
-      width: 100%;
-      height: 100%;
+      width: 20px;
+      height: 20px;
       display: block;
-      touch-action: none;
-      cursor: crosshair;
     }
 
-    .controls-panel {
-      margin-top: 16px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-
-    .sliders-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 20px;
-      align-items: end;
-    }
-
-    @media (max-width: 640px) {
-      .sliders-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .control-group {
+    .controls {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .control-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .control-value {
-      color: #f5a623;
-      font-weight: 600;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    select {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.9rem;
-      min-width: 135px;
-      cursor: pointer;
-    }
-
-    .actions-row {
-      margin-top: 16px;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 10px;
       flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
     }
 
-    button {
-      border: none;
+    canvas {
+      width: 100%;
+      height: 300px;
+      display: block;
+      background: #ffffff;
+      border-radius: 10px;
+      touch-action: none;
+    }
+
+    button, select {
+      padding: 8px 12px;
       border-radius: 8px;
-      padding: 9px 16px;
-      font-size: 0.9rem;
-      font-weight: 600;
+      border: 1px solid #3a3a3a;
+      background: #1e1e1e;
+      color: #f5efe6;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.08s ease;
     }
 
-    button:active {
-      transform: scale(0.98);
+    button.primary {
+      background: #ff8c00;
+      color: #121212;
+      border-color: #ff8c00;
+      font-weight: 600;
     }
 
-    .btn-clear {
-      background: #2d2419;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-clear:hover {
-      background: #382c1e;
-    }
-
-    .btn-download {
-      background: var(--accent);
-      color: #120c04;
-    }
-
-    .btn-download:hover {
-      background: var(--accent-hover);
-    }
-
-    .status-msg {
+    .status {
       margin-top: 10px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      min-height: 18px;
+      font-size: 0.9rem;
+      color: #d6cfc4;
     }
   </style>
 </head>
 <body>
-  <div class="wrapper">
-    <div class="top-bar">
+  <div class="app">
+    <header class="top-bar">
       <div class="brand">
-        <span class="logo-badge" title="Live signature preview">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path
-              id="logoWavePath"
-              d="M3 15C6 8 9 8 12 14C15 19 18 12 21 10"
-              stroke="#141414"
-              stroke-width="2.4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
+        <span class="logo-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4.5 15.5C7.5 12.2 10.5 8.5 16.5 7.5" stroke="#ff8c00" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M12.5 16.5H19.5" stroke="#f5efe6" stroke-width="2.2" stroke-linecap="round"/>
           </svg>
         </span>
         <span>SignFix</span>
       </div>
-      <span class="version-pill">v1.0</span>
+    </header>
+
+    <div class="controls">
+      <label>
+        Thickness:
+        <input id="thicknessRange" type="range" min="1" max="12" value="3" />
+        <span id="thicknessVal">3px</span>
+      </label>
+
+      <label>
+        Ink:
+        <select id="inkSelect">
+          <option value="#111111">Black</option>
+          <option value="#1d4ed8">Blue</option>
+          <option value="#ff8c00">Orange</option>
+        </select>
+      </label>
+
+      <button id="clearBtn" type="button">Clear</button>
+      <button id="downloadBtn" class="primary" type="button">Download PNG</button>
     </div>
 
-    <div class="card">
-      <h1>SignFix Canvas</h1>
-      <p class="subtitle">Draw, tune edge blur, and save your output.</p>
-
-      <div class="canvas-box">
-        <canvas id="signCanvas"></canvas>
-      </div>
-
-      <div class="controls-panel">
-        <div class="sliders-row">
-          <div class="control-group">
-            <div class="control-label">
-              <span>Thickness</span>
-              <span class="control-value" id="thicknessVal">3px</span>
-            </div>
-            <input type="range" id="thicknessRange" min="1" max="20" value="3" />
-          </div>
-
-          <div class="control-group">
-            <div class="control-label">
-              <span>Blur</span>
-              <span class="control-value" id="blurVal">0px</span>
-            </div>
-            <input type="range" id="blurRange" min="0" max="20" value="0" />
-          </div>
-
-          <div class="control-group">
-            <div class="control-label">
-              <label for="inkSelect">Ink</label>
-            </div>
-            <select id="inkSelect">
-              <option value="#1f2328" selected>Charcoal</option>
-              <option value="#1d4ed8">Cobalt</option>
-              <option value="#0f766e">Jade</option>
-              <option value="#b91c1c">Crimson</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="actions-row">
-          <button type="button" class="btn-clear" id="clearBtn">Clear</button>
-          <select id="formatSelect" aria-label="Download format">
-            <option value="png" selected>PNG (.png)</option>
-            <option value="pdf">PDF (.pdf)</option>
-            <option value="doc">Word (.doc)</option>
-          </select>
-          <button type="button" class="btn-download" id="downloadBtn">Download</button>
-        </div>
-      </div>
-
-      <div class="status-msg" id="statusMsg"></div>
-    </div>
+    <canvas id="sigCanvas" width="780" height="300"></canvas>
+    <p id="statusText" class="status">Ready to draw.</p>
   </div>
 
   <script>
-    const canvas = document.getElementById("signCanvas");
+    const canvas = document.getElementById("sigCanvas");
     const ctx = canvas.getContext("2d");
-
     const thicknessRange = document.getElementById("thicknessRange");
-    const blurRange = document.getElementById("blurRange");
+    const thicknessVal = document.getElementById("thicknessVal");
     const inkSelect = document.getElementById("inkSelect");
-    const formatSelect = document.getElementById("formatSelect");
     const clearBtn = document.getElementById("clearBtn");
     const downloadBtn = document.getElementById("downloadBtn");
-    const thicknessVal = document.getElementById("thicknessVal");
-    const blurVal = document.getElementById("blurVal");
-    const statusMsg = document.getElementById("statusMsg");
-    const logoWavePath = document.getElementById("logoWavePath");
-
-    const DEFAULT_WAVE_D = "M3 15C6 8 9 8 12 14C15 19 18 12 21 10";
-    const BG_COLOR = "#fcfbf7";
+    const statusText = document.getElementById("statusText");
 
     let isDrawing = false;
-    let hasSignature = false;
-    let lastX = 0;
-    let lastY = 0;
-    let currentStrokePoints = [];
-
-    function setStatus(text) {
-      statusMsg.textContent = text;
-    }
 
     function fillBackground() {
-      const rect = canvas.getBoundingClientRect();
       ctx.save();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = BG_COLOR;
+      ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.restore();
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
     }
 
-    function resizeCanvasPreserveDrawing() {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-
-      const dpr = Math.max(window.devicePixelRatio || 1, 1);
-      const snapshot = document.createElement("canvas");
-      snapshot.width = canvas.width;
-      snapshot.height = canvas.height;
-      const snapCtx = snapshot.getContext("2d");
-      if (canvas.width > 0 && canvas.height > 0) {
-        snapCtx.drawImage(canvas, 0, 0);
-      }
-
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      fillBackground();
-
-      if (hasSignature && snapshot.width > 0 && snapshot.height > 0) {
-        ctx.drawImage(
-          snapshot,
-          0,
-          0,
-          snapshot.width,
-          snapshot.height,
-          0,
-          0,
-          rect.width,
-          rect.height
-        );
-      }
+    function setStatus(msg) {
+      statusText.textContent = msg;
     }
 
-    function getCoords(e) {
+    function getPos(e) {
       const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
       return {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
       };
     }
 
-    function applyBrushStyle() {
-      const thickness = Number(thicknessRange.value);
-      const blur = Number(blurRange.value);
-      const ink = inkSelect.value;
-
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = thickness;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.shadowBlur = blur;
-      ctx.shadowColor = blur > 0 ? ink : "transparent";
-    }
-
-    function syncTopLogoWithStroke(points) {
-      if (!points || points.length < 2) return;
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      for (const p of points) {
-        if (p.x < minX) minX = p.x;
-        if (p.x > maxX) maxX = p.x;
-        if (p.y < minY) minY = p.y;
-        if (p.y > maxY) maxY = p.y;
-      }
-      const spanX = Math.max(maxX - minX, 1);
-      const spanY = Math.max(maxY - minY, 1);
-
-      // Sample up to 16 points into 24x24 icon box (x: 3..21, y: 6..18)
-      const step = Math.max(1, Math.floor(points.length / 16));
-      const sampled = [];
-      for (let i = 0; i < points.length; i += step) {
-        sampled.push(points[i]);
-      }
-      const last = points[points.length - 1];
-      if (sampled[sampled.length - 1] !== last) sampled.push(last);
-
-      const d = sampled
-        .map((pt, idx) => {
-          const nx = 3 + ((pt.x - minX) / spanX) * 18;
-          const ny = 6 + ((pt.y - minY) / spanY) * 12;
-          return `${idx === 0 ? "M" : "L"}${nx.toFixed(1)} ${ny.toFixed(1)}`;
-        })
-        .join(" ");
-
-      logoWavePath.setAttribute("d", d);
-      logoWavePath.setAttribute("stroke", inkSelect.value);
-    }
+    fillBackground();
 
     canvas.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      canvas.setPointerCapture(e.pointerId);
       isDrawing = true;
-      hasSignature = true;
-
-      const { x, y } = getCoords(e);
-      lastX = x;
-      lastY = y;
-      currentStrokePoints = [{ x, y }];
-
-      applyBrushStyle();
+      canvas.setPointerCapture(e.pointerId);
+      const pos = getPos(e);
       ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + 0.01, y + 0.01);
-      ctx.stroke();
-      setStatus("");
+      ctx.moveTo(pos.x, pos.y);
+      ctx.strokeStyle = inkSelect.value;
+      ctx.lineWidth = Number(thicknessRange.value);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
     });
 
     canvas.addEventListener("pointermove", (e) => {
       if (!isDrawing) return;
-      e.preventDefault();
-
-      const { x, y } = getCoords(e);
-      currentStrokePoints.push({ x, y });
-
-      applyBrushStyle();
-      ctx.beginPath();
-      ctx.moveTo(lastX, lastY);
-      ctx.lineTo(x, y);
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
       ctx.stroke();
-
-      lastX = x;
-      lastY = y;
     });
 
     function endStroke(e) {
@@ -468,10 +194,6 @@
       if (e && canvas.hasPointerCapture(e.pointerId)) {
         canvas.releasePointerCapture(e.pointerId);
       }
-      ctx.shadowBlur = 0;
-      ctx.shadowColor = "transparent";
-      syncTopLogoWithStroke(currentStrokePoints);
-      currentStrokePoints = [];
     }
 
     canvas.addEventListener("pointerup", endStroke);
@@ -481,195 +203,18 @@
       thicknessVal.textContent = `${thicknessRange.value}px`;
     });
 
-    blurRange.addEventListener("input", () => {
-      blurVal.textContent = `${blurRange.value}px`;
-    });
-
-    inkSelect.addEventListener("change", () => {
-      if (hasSignature) {
-        logoWavePath.setAttribute("stroke", inkSelect.value);
-      }
-    });
-
     clearBtn.addEventListener("click", () => {
-      hasSignature = false;
-      isDrawing = false;
-      currentStrokePoints = [];
       fillBackground();
-      logoWavePath.setAttribute("d", DEFAULT_WAVE_D);
-      logoWavePath.setAttribute("stroke", "#141414");
       setStatus("Canvas cleared.");
     });
 
-    function triggerBlobDownload(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-    }
-
-    function downloadPNG() {
-      const dataUrl = canvas.toDataURL("image/png");
-      const a = document.createElement("a");
-      a.href = dataUrl;
-      a.download = "signature.png";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    }
-
-    function downloadWordDoc() {
-      const dataUrl = canvas.toDataURL("image/png");
-      const rect = canvas.getBoundingClientRect();
-      const widthPx = Math.min(Math.round(rect.width || 500), 560);
-      const heightPx = Math.round((widthPx / Math.max(rect.width || 500, 1)) * (rect.height || 240));
-
-      const htmlContent = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:w="urn:schemas-microsoft-com:office:word"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="utf-8" />
-          <title>Signature</title>
-        </head>
-        <body>
-          <p><img src="${dataUrl}" width="${widthPx}" height="${heightPx}" alt="Signature" /></p>
-        </body>
-        </html>
-      `;
-
-      const blob = new Blob(["\ufeff", htmlContent], {
-        type: "application/msword;charset=utf-8"
-      });
-      triggerBlobDownload(blob, "signature.doc");
-    }
-
-    // Lightweight pure-JS JPEG-in-PDF generator (works offline without external CDN)
-    function downloadPDF() {
-      const tempCanvas = document.createElement("canvas");
-      tempCanvas.width = canvas.width;
-      tempCanvas.height = canvas.height;
-      const tCtx = tempCanvas.getContext("2d");
-      tCtx.fillStyle = BG_COLOR;
-      tCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
-      tCtx.drawImage(canvas, 0, 0);
-
-      const jpegDataUrl = tempCanvas.toDataURL("image/jpeg", 0.95);
-      const base64 = jpegDataUrl.split(",")[1];
-      const binaryStr = atob(base64);
-      const imgBytes = new Uint8Array(binaryStr.length);
-      for (let i = 0; i < binaryStr.length; i++) {
-        imgBytes[i] = binaryStr.charCodeAt(i);
-      }
-
-      const imgW = tempCanvas.width;
-      const imgH = tempCanvas.height;
-
-      // A4 portrait in PDF points (595.28 x 841.89)
-      const pageW = 595.28;
-      const pageH = 841.89;
-      const maxW = 460;
-      const maxH = 240;
-      const scale = Math.min(maxW / imgW, maxH / imgH);
-      const drawW = (imgW * scale).toFixed(2);
-      const drawH = (imgH * scale).toFixed(2);
-      const posX = ((pageW - Number(drawW)) / 2).toFixed(2);
-      const posY = (pageH - Number(drawH) - 140).toFixed(2);
-
-      const encoder = new TextEncoder();
-      const chunks = [];
-      const offsets = [0];
-      let currentLen = 0;
-
-      function pushStr(str) {
-        const bytes = encoder.encode(str);
-        chunks.push(bytes);
-        currentLen += bytes.length;
-      }
-
-      function pushBytes(bytes) {
-        chunks.push(bytes);
-        currentLen += bytes.length;
-      }
-
-      function startObj(id) {
-        offsets[id] = currentLen;
-        pushStr(`${id} 0 obj\n`);
-      }
-
-      function endObj() {
-        pushStr(`endobj\n`);
-      }
-
-      pushStr(`%PDF-1.4\n`);
-
-      startObj(1);
-      pushStr(`<< /Type /Catalog /Pages 2 0 R >>\n`);
-      endObj();
-
-      startObj(2);
-      pushStr(`<< /Type /Pages /Kids [3 0 R] /Count 1 >>\n`);
-      endObj();
-
-      startObj(3);
-      pushStr(
-        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
-        `/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\n`
-      );
-      endObj();
-
-      startObj(4);
-      pushStr(
-        `<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} ` +
-        `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`
-      );
-      pushBytes(imgBytes);
-      pushStr(`\nendstream\n`);
-      endObj();
-
-      const contentStream = `q\n${drawW} 0 0 ${drawH} ${posX} ${posY} cm\n/Im0 Do\nQ\n`;
-      startObj(5);
-      pushStr(`<< /Length ${encoder.encode(contentStream).length} >>\nstream\n${contentStream}endstream\n`);
-      endObj();
-
-      const xrefStart = currentLen;
-      pushStr(`xref\n0 6\n`);
-      pushStr(`0000000000 65535 f \n`);
-      for (let i = 1; i <= 5; i++) {
-        pushStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
-      }
-
-      pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
-
-      const pdfBlob = new Blob(chunks, { type: "application/pdf" });
-      triggerBlobDownload(pdfBlob, "signature.pdf");
-    }
-
     downloadBtn.addEventListener("click", () => {
-      if (!hasSignature) {
-        setStatus("Munnadi canvas-la unga sign podunga, apram download panlam.");
-        return;
-      }
-
-      const selected = formatSelect.value;
-      if (selected === "png") {
-        downloadPNG();
-        setStatus("PNG downloaded.");
-      } else if (selected === "pdf") {
-        downloadPDF();
-        setStatus("PDF downloaded.");
-      } else if (selected === "doc") {
-        downloadWordDoc();
-        setStatus("Word (.doc) downloaded.");
-      }
+      const link = document.createElement("a");
+      link.download = "signfix-signature.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      setStatus("Downloaded PNG.");
     });
-
-    window.addEventListener("resize", resizeCanvasPreserveDrawing);
-    resizeCanvasPreserveDrawing();
   </script>
 </body>
 </html>
