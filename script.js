@@ -2,23 +2,34 @@ const canvas = document.getElementById("signCanvas");
 const ctx = canvas.getContext("2d");
 
 const strokeWidthEl = document.getElementById("strokeWidth");
-const smoothLevelEl = document.getElementById("smoothLevel");
-const strokeWidthVal = document.getElementById("strokeWidthVal");
-const smoothLevelVal = document.getElementById("smoothLevelVal");
-const transparentBgEl = document.getElementById("transparentBg");
-const signHint = document.getElementById("signHint");
+const blurAmountEl = document.getElementById("blurAmount");
+const inkColorEl = document.getElementById("inkColor");
 
-const inkButtons = document.querySelectorAll(".ink-btn");
-const undoBtn = document.getElementById("undoBtn");
+const strokeWidthVal = document.getElementById("strokeWidthVal");
+const blurAmountVal = document.getElementById("blurAmountVal");
+
 const clearBtn = document.getElementById("clearBtn");
 const downloadBtn = document.getElementById("downloadBtn");
 
-let currentColor = "#0F172A";
-let isDrawing = false;
-let strokes = [];
-let currentStroke = [];
+let drawing = false;
+let lastX = 0;
+let lastY = 0;
 
-function getPoint(e) {
+function syncLabelsAndBrush() {
+  const width = Number(strokeWidthEl.value);
+  const blur = Number(blurAmountEl.value);
+
+  strokeWidthVal.textContent = `${width}px`;
+  blurAmountVal.textContent = `${blur}px`;
+
+  ctx.strokeStyle = inkColorEl.value;
+  ctx.lineWidth = width;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.filter = blur > 0 ? `blur(${blur}px)` : "none";
+}
+
+function getCoords(e) {
   const rect = canvas.getBoundingClientRect();
   return {
     x: (e.clientX - rect.left) * (canvas.width / rect.width),
@@ -26,105 +37,58 @@ function getPoint(e) {
   };
 }
 
-function redrawAll() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  for (const stroke of strokes) {
-    if (stroke.points.length === 0) continue;
-    ctx.save();
-    ctx.strokeStyle = stroke.color;
-    ctx.lineWidth = stroke.width;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.filter = stroke.blur > 0 ? `blur(${stroke.blur}px)` : "none";
-
-    ctx.beginPath();
-    ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
-    for (let i = 1; i < stroke.points.length; i++) {
-      ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
-    }
-    if (stroke.points.length === 1) {
-      ctx.lineTo(stroke.points[0].x + 0.1, stroke.points[0].y + 0.1);
-    }
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  signHint.style.display = strokes.length > 0 ? "none" : "block";
-}
-
 canvas.addEventListener("pointerdown", (e) => {
-  isDrawing = true;
+  drawing = true;
   canvas.setPointerCapture(e.pointerId);
-  const pt = getPoint(e);
-  currentStroke = {
-    color: currentColor,
-    width: Number(strokeWidthEl.value),
-    blur: Number(smoothLevelEl.value),
-    points: [pt]
-  };
-  strokes.push(currentStroke);
-  redrawAll();
+  const pt = getCoords(e);
+  lastX = pt.x;
+  lastY = pt.y;
+  syncLabelsAndBrush();
+
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+  ctx.lineTo(lastX + 0.1, lastY + 0.1);
+  ctx.stroke();
 });
 
 canvas.addEventListener("pointermove", (e) => {
-  if (!isDrawing) return;
-  currentStroke.points.push(getPoint(e));
-  redrawAll();
+  if (!drawing) return;
+  const pt = getCoords(e);
+  syncLabelsAndBrush();
+
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+  ctx.lineTo(pt.x, pt.y);
+  ctx.stroke();
+
+  lastX = pt.x;
+  lastY = pt.y;
 });
 
-function stopDraw(e) {
-  if (!isDrawing) return;
-  isDrawing = false;
+function stopDrawing(e) {
+  if (!drawing) return;
+  drawing = false;
   if (e && canvas.hasPointerCapture(e.pointerId)) {
     canvas.releasePointerCapture(e.pointerId);
   }
 }
 
-canvas.addEventListener("pointerup", stopDraw);
-canvas.addEventListener("pointercancel", stopDraw);
+canvas.addEventListener("pointerup", stopDrawing);
+canvas.addEventListener("pointercancel", stopDrawing);
 
-inkButtons.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    inkButtons.forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    currentColor = btn.dataset.color;
-  });
-});
-
-strokeWidthEl.addEventListener("input", () => {
-  strokeWidthVal.textContent = `${strokeWidthEl.value}px`;
-});
-
-smoothLevelEl.addEventListener("input", () => {
-  smoothLevelVal.textContent = `${smoothLevelEl.value}px`;
-});
-
-undoBtn.addEventListener("click", () => {
-  strokes.pop();
-  redrawAll();
-});
+strokeWidthEl.addEventListener("input", syncLabelsAndBrush);
+blurAmountEl.addEventListener("input", syncLabelsAndBrush);
+inkColorEl.addEventListener("change", syncLabelsAndBrush);
 
 clearBtn.addEventListener("click", () => {
-  strokes = [];
-  redrawAll();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 });
 
 downloadBtn.addEventListener("click", () => {
-  const exportCanvas = document.createElement("canvas");
-  exportCanvas.width = canvas.width;
-  exportCanvas.height = canvas.height;
-  const eCtx = exportCanvas.getContext("2d");
-
-  if (!transparentBgEl.checked) {
-    eCtx.fillStyle = "#FFFFFF";
-    eCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-  }
-
-  eCtx.drawImage(canvas, 0, 0);
-
   const link = document.createElement("a");
-  link.download = "SignFix-Signature.png";
-  link.href = exportCanvas.toDataURL("image/png");
+  link.download = "signfix.png";
+  link.href = canvas.toDataURL("image/png");
   link.click();
 });
+
+syncLabelsAndBrush();
