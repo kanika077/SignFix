@@ -3,56 +3,99 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SignFix — Transparent Signature Maker</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>SignFix</title>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="app">
-    <header class="brand-header">
-      <div class="brand-row">
-        <img src="logo.png" alt="SignFix Logo" class="brand-logo" />
-        <div>
-          <h1>SignFix</h1>
-          <p>Draw your signature or upload a paper signature photo to get a clean transparent PNG.</p>
+  <header class="navbar">
+    <a href="./" class="brand-logo" aria-label="SignFix Home">
+      <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="36" height="36" rx="10" fill="#4F46E5" />
+        <path
+          d="M9.5 23C12 23 13 14.5 16 14.5C19 14.5 18 21.5 21 21.5C23.2 21.5 24.8 17.5 26.8 15.5"
+          stroke="#FFFFFF"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle cx="27" cy="11.5" r="2.2" fill="#A5B4FC" />
+      </svg>
+      <span>SignFix</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+      <a href="#workspace">Workspace</a>
+      <a href="#controls">Controls</a>
+      <a href="#export">Export</a>
+    </nav>
+  </header>
+
+  <main class="container" id="workspace">
+    <section class="hero">
+      <span class="badge">Digital Signature Studio</span>
+      <h1>Clean, sharp signatures without extra clutter.</h1>
+      <p>
+        Refine stroke clarity, adjust smoothing and blur levels, and preview your signature on a calm, professional canvas.
+      </p>
+    </section>
+
+    <section class="workspace-grid" id="controls">
+      <div class="card canvas-panel">
+        <div class="panel-header">
+          <h2>Signature Canvas</h2>
+          <span id="statusText" class="status-pill">Ready</span>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="signCanvas" width="760" height="320"></canvas>
+        </div>
+
+        <div class="toolbar">
+          <button type="button" id="clearBtn" class="btn btn-secondary">Clear</button>
+          <button type="button" id="downloadBtn" class="btn btn-primary" id="export">Download PNG</button>
         </div>
       </div>
-    </header>
 
-    <div class="toolbar">
-      <button id="drawTab" class="btn tab active">Draw Signature</button>
-      <label class="btn upload-btn">
-        Upload Sign Photo
-        <input type="file" id="imageInput" accept="image/*" hidden />
-      </label>
+      <aside class="card controls-panel">
+        <h2>Refinement Settings</h2>
 
-      <div class="control-group" id="drawControls">
-        <label>Ink:
-          <select id="inkColor">
-            <option value="#000000">Black</option>
-            <option value="#1d4ed8">Blue</option>
+        <div class="control-group">
+          <label for="strokeColor">Ink Color</label>
+          <select id="strokeColor">
+            <option value="#0F172A" selected>Deep Slate Ink</option>
+            <option value="#1E3A8A">Classic Navy</option>
+            <option value="#312E81">Indigo Ink</option>
+            <option value="#FFFFFF">Crisp White</option>
           </select>
-        </label>
-        <label>Thickness:
-          <input type="range" id="penSize" min="2" max="8" value="3" />
-        </label>
-      </div>
+        </div>
 
-      <div class="control-group hidden" id="photoControls">
-        <label>Clean Threshold:
-          <input type="range" id="thresholdSlider" min="120" max="245" value="200" />
-        </label>
-      </div>
+        <div class="control-group">
+          <div class="label-row">
+            <label for="strokeWidth">Stroke Thickness</label>
+            <span id="strokeWidthVal">3px</span>
+          </div>
+          <input type="range" id="strokeWidth" min="1" max="10" step="1" value="3" />
+        </div>
 
-      <button id="clearBtn" class="btn secondary">Clear</button>
-      <button id="downloadBtn" class="btn primary">Download Transparent PNG</button>
-    </div>
+        <div class="control-group">
+          <div class="label-row">
+            <label for="blurAmount">Soft Blur / Feather</label>
+            <span id="blurAmountVal">0px</span>
+          </div>
+          <input type="range" id="blurAmount" min="0" max="8" step="0.5" value="0" />
+        </div>
 
-    <div class="canvas-wrapper">
-      <canvas id="canvas" width="760" height="300"></canvas>
-    </div>
-    <p class="hint">Checkerboard background shows transparent areas — ready to paste into forms & PDFs.</p>
-  </div>
+        <div class="control-group">
+          <label for="canvasTheme">Canvas Surface</label>
+          <select id="canvasTheme">
+            <option value="light" selected>Clean Paper (#FFFFFF)</option>
+            <option value="dark">Slate Studio (#161B26)</option>
+          </select>
+        </div>
+      </aside>
+    </section>
+  </main>
 
-  <script src="script.js"></script>
+  <script src="./script.js"></script>
 </body>
 </html>
