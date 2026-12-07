@@ -1,143 +1,122 @@
-const canvas = document.getElementById("canvas");
+const canvas = document.getElementById("signCanvas");
 const ctx = canvas.getContext("2d");
 
-const drawTab = document.getElementById("drawTab");
-const imageInput = document.getElementById("imageInput");
-const drawControls = document.getElementById("drawControls");
-const photoControls = document.getElementById("photoControls");
+const strokeColorEl = document.getElementById("strokeColor");
+const strokeWidthEl = document.getElementById("strokeWidth");
+const blurAmountEl = document.getElementById("blurAmount");
+const canvasThemeEl = document.getElementById("canvasTheme");
 
-const inkColor = document.getElementById("inkColor");
-const penSize = document.getElementById("penSize");
-const thresholdSlider = document.getElementById("thresholdSlider");
+const strokeWidthVal = document.getElementById("strokeWidthVal");
+const blurAmountVal = document.getElementById("blurAmountVal");
+const statusText = document.getElementById("statusText");
+
 const clearBtn = document.getElementById("clearBtn");
 const downloadBtn = document.getElementById("downloadBtn");
 
-let mode = "draw";
-let isDrawing = false;
-let uploadedImg = null;
+let drawing = false;
+let lastX = 0;
+let lastY = 0;
 
-function resetCanvasSize() {
-  canvas.width = 760;
-  canvas.height = 300;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+function getSurfaceColor() {
+  return canvasThemeEl.value === "dark" ? "#161B26" : "#FFFFFF";
 }
 
-function getCoords(e) {
-  const rect = canvas.getBoundingClientRect();
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  return {
-    x: (clientX - rect.left) * (canvas.width / rect.width),
-    y: (clientY - rect.top) * (canvas.height / rect.height),
-  };
+function paintBackground() {
+  ctx.save();
+  ctx.filter = "none";
+  ctx.fillStyle = getSurfaceColor();
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.restore();
 }
 
-function startDraw(e) {
-  if (mode !== "draw") return;
-  isDrawing = true;
-  const { x, y } = getCoords(e);
-  ctx.beginPath();
-  ctx.moveTo(x, y);
-}
+function applyBrushSettings() {
+  const width = Number(strokeWidthEl.value);
+  const blur = Number(blurAmountEl.value);
 
-function draw(e) {
-  if (!isDrawing || mode !== "draw") return;
-  e.preventDefault();
-  const { x, y } = getCoords(e);
-  ctx.lineWidth = penSize.value;
+  strokeWidthVal.textContent = `${width}px`;
+  blurAmountVal.textContent = `${blur}px`;
+
+  ctx.strokeStyle = strokeColorEl.value;
+  ctx.lineWidth = width;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.strokeStyle = inkColor.value;
-  ctx.lineTo(x, y);
-  ctx.stroke();
+  ctx.filter = blur > 0 ? `blur(${blur}px)` : "none";
 }
 
-function stopDraw() {
-  isDrawing = false;
-}
+function getCanvasPoint(event) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
 
-canvas.addEventListener("mousedown", startDraw);
-canvas.addEventListener("mousemove", draw);
-canvas.addEventListener("mouseup", stopDraw);
-canvas.addEventListener("mouseleave", stopDraw);
-
-canvas.addEventListener("touchstart", startDraw, { passive: false });
-canvas.addEventListener("touchmove", draw, { passive: false });
-canvas.addEventListener("touchend", stopDraw);
-
-function processSignaturePhoto() {
-  if (!uploadedImg) return;
-
-  const maxWidth = 760;
-  const scale = uploadedImg.width > maxWidth ? maxWidth / uploadedImg.width : 1;
-  canvas.width = Math.round(uploadedImg.width * scale);
-  canvas.height = Math.round(uploadedImg.height * scale);
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(uploadedImg, 0, 0, canvas.width, canvas.height);
-
-  const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const data = imgData.data;
-  const threshold = Number(thresholdSlider.value);
-
-  for (let i = 0; i < data.length; i += 4) {
-    const brightness = (data[i] + data[i + 1] + data[i + 2]) / 3;
-    if (brightness > threshold) {
-      data[i + 3] = 0;
-    } else {
-      data[i] = Math.max(0, data[i] - 30);
-      data[i + 1] = Math.max(0, data[i + 1] - 30);
-      data[i + 2] = Math.max(0, data[i + 2] - 30);
-    }
-  }
-
-  ctx.putImageData(imgData, 0, 0);
-}
-
-imageInput.addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (!file || !file.type.startsWith("image/")) return;
-
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const img = new Image();
-    img.onload = () => {
-      uploadedImg = img;
-      mode = "photo";
-      drawTab.classList.remove("active");
-      drawControls.classList.add("hidden");
-      photoControls.classList.remove("hidden");
-      processSignaturePhoto();
-    };
-    img.src = ev.target.result;
+  return {
+    x: (event.clientX - rect.left) * scaleX,
+    y: (event.clientY - rect.top) * scaleY
   };
-  reader.readAsDataURL(file);
+}
+
+canvas.addEventListener("pointerdown", (event) => {
+  drawing = true;
+  canvas.setPointerCapture(event.pointerId);
+  const pt = getCanvasPoint(event);
+  lastX = pt.x;
+  lastY = pt.y;
+  applyBrushSettings();
+
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+  ctx.lineTo(lastX + 0.1, lastY + 0.1);
+  ctx.stroke();
+  statusText.textContent = "Editing";
 });
 
-thresholdSlider.addEventListener("input", processSignaturePhoto);
+canvas.addEventListener("pointermove", (event) => {
+  if (!drawing) return;
+  const pt = getCanvasPoint(event);
+  applyBrushSettings();
 
-drawTab.addEventListener("click", () => {
-  mode = "draw";
-  uploadedImg = null;
-  drawTab.classList.add("active");
-  drawControls.classList.remove("hidden");
-  photoControls.classList.add("hidden");
-  resetCanvasSize();
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+  ctx.lineTo(pt.x, pt.y);
+  ctx.stroke();
+
+  lastX = pt.x;
+  lastY = pt.y;
+});
+
+function stopDrawing(event) {
+  if (!drawing) return;
+  drawing = false;
+  if (event && canvas.hasPointerCapture(event.pointerId)) {
+    canvas.releasePointerCapture(event.pointerId);
+  }
+  statusText.textContent = "Saved in Canvas";
+}
+
+canvas.addEventListener("pointerup", stopDrawing);
+canvas.addEventListener("pointercancel", stopDrawing);
+
+strokeWidthEl.addEventListener("input", applyBrushSettings);
+blurAmountEl.addEventListener("input", applyBrushSettings);
+strokeColorEl.addEventListener("change", applyBrushSettings);
+
+canvasThemeEl.addEventListener("change", () => {
+  paintBackground();
+  statusText.textContent = "Surface Updated";
 });
 
 clearBtn.addEventListener("click", () => {
-  if (mode === "draw") {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-  } else {
-    uploadedImg = null;
-    imageInput.value = "";
-    resetCanvasSize();
-  }
+  paintBackground();
+  statusText.textContent = "Cleared";
 });
 
 downloadBtn.addEventListener("click", () => {
   const link = document.createElement("a");
-  link.download = "signfix-transparent.png";
+  link.download = "signfix-signature.png";
   link.href = canvas.toDataURL("image/png");
   link.click();
+  statusText.textContent = "Exported PNG";
 });
+
+// Initialize default canvas
+paintBackground();
+applyBrushSettings();
