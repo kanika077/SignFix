@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SignFix - Digital Signature Pad</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ea580c'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='18' font-weight='bold'%3E%E2%9C%8E%3C/text%3E%3C/svg%3E"
+  />
   <style>
     * {
       box-sizing: border-box;
@@ -221,12 +226,18 @@
           <option value="#4b5563">Grey</option>
           <option value="#9f1239">Burgundy</option>
           <option value="#0d9488">Teal</option>
+          <option value="#ca8a04">Gold</option>
+          <option value="#db2777">Pink</option>
+          <option value="#4f46e5">Indigo</option>
+          <option value="#65a30d">Lime</option>
+          <option value="#0284c7">Sky Blue</option>
+          <option value="#78350f">Brown</option>
+          <option value="#334155">Slate</option>
         </select>
         <input id="custom-color" type="color" value="#000000" title="Custom Ink Color" />
       </div>
 
       <button id="undo-btn" type="button" disabled>Undo</button>
-      <button id="redo-btn" type="button" disabled>Redo</button>
       <button id="clear-btn" type="button">Clear</button>
 
       <div class="download-wrap">
@@ -255,15 +266,12 @@
     const inkSelect = document.getElementById("ink-select");
     const customColor = document.getElementById("custom-color");
     const undoBtn = document.getElementById("undo-btn");
-    const redoBtn = document.getElementById("redo-btn");
     const clearBtn = document.getElementById("clear-btn");
     const downloadBtn = document.getElementById("download-btn");
     const downloadMenu = document.getElementById("download-menu");
     const statusText = document.getElementById("status-text");
 
-    // State: strokes = array of stroke objects { color, width, points: [{x, y}] }
     let strokes = [];
-    let redoStack = [];
     let currentStroke = null;
     let isDrawing = false;
 
@@ -271,9 +279,8 @@
       statusText.textContent = msg;
     }
 
-    function updateHistoryButtons() {
+    function updateUndoButton() {
       undoBtn.disabled = strokes.length === 0;
-      redoBtn.disabled = redoStack.length === 0;
     }
 
     function resizeCanvas() {
@@ -318,7 +325,7 @@
       for (const stroke of strokes) {
         drawSingleStroke(ctx, stroke);
       }
-      updateHistoryButtons();
+      updateUndoButton();
     }
 
     function getPointerPos(e) {
@@ -333,7 +340,6 @@
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
       isDrawing = true;
-      redoStack = []; // New stroke clears redo history
 
       const pos = getPointerPos(e);
       currentStroke = {
@@ -357,19 +363,17 @@
       if (!isDrawing) return;
       isDrawing = false;
       currentStroke = null;
-      updateHistoryButtons();
+      updateUndoButton();
       setStatus("Stroke saved.");
     }
 
     canvas.addEventListener("pointerup", finishStroke);
     canvas.addEventListener("pointercancel", finishStroke);
 
-    // Thickness update
     thicknessSlider.addEventListener("input", () => {
       thicknessValue.textContent = `${thicknessSlider.value}px`;
     });
 
-    // Color dropdown & custom color picker sync
     inkSelect.addEventListener("change", () => {
       customColor.value = inkSelect.value;
       setStatus(`Ink color changed to ${inkSelect.options[inkSelect.selectedIndex].text}.`);
@@ -385,37 +389,23 @@
       setStatus(`Custom ink color selected (${customColor.value}).`);
     });
 
-    // Undo last stroke
     undoBtn.addEventListener("click", () => {
       if (strokes.length === 0) return;
-      const popped = strokes.pop();
-      redoStack.push(popped);
+      strokes.pop();
       redrawCanvas();
       setStatus("Undid last stroke.");
     });
 
-    // Redo stroke
-    redoBtn.addEventListener("click", () => {
-      if (redoStack.length === 0) return;
-      const restored = redoStack.pop();
-      strokes.push(restored);
-      redrawCanvas();
-      setStatus("Redid stroke.");
-    });
-
-    // Clear canvas
     clearBtn.addEventListener("click", () => {
       if (strokes.length === 0) {
         setStatus("Canvas is already empty.");
         return;
       }
       strokes = [];
-      redoStack = [];
       redrawCanvas();
       setStatus("Canvas cleared.");
     });
 
-    // Download menu toggle
     downloadBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       downloadMenu.classList.toggle("open");
@@ -437,7 +427,7 @@
     function exportPNG(withWhiteBg) {
       const rect = canvas.getBoundingClientRect();
       const tempCanvas = document.createElement("canvas");
-      const scale = 2; // High-DPI export
+      const scale = 2;
       tempCanvas.width = Math.round(rect.width * scale);
       tempCanvas.height = Math.round(rect.height * scale);
 
